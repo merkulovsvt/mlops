@@ -1,5 +1,3 @@
-"""Отбирает статьи AG News, считает эмбеддинги описаний и строит индекс FAISS."""
-
 import argparse
 import hashlib
 import json
@@ -35,12 +33,12 @@ def select_articles(limit):
     df["description"] = df["description"].map(clean)
     df = df[(df["title"].str.len() > 0) & (df["description"].str.len() >= 20)]
 
-    # Оставляем только однозначные пары: заголовок и описание больше нигде не встречаются
+    # выкидываем повторы, чтобы у каждого текста был один id
     titles = df["title"].str.lower()
     descriptions = df["description"].str.lower()
     df = df[~titles.duplicated(keep=False) & ~descriptions.duplicated(keep=False)].copy()
 
-    # Порядок по sha256 описания: выборка по всему датасету, но одна и та же при каждом запуске
+    # сортировка по хешу - одна и та же выборка при каждом запуске
     df["key"] = df["description"].map(lambda s: hashlib.sha256(s.encode()).hexdigest())
     df = df.sort_values("key").head(limit).reset_index(drop=True)
     df.insert(0, "id", np.arange(len(df), dtype=np.int64))
@@ -63,7 +61,6 @@ def main():
     vectors = encode(model, catalog["description"].tolist(), progress=True)
     assert vectors.shape == (len(catalog), DIM)
 
-    # Точный поиск по скалярному произведению; позиция вектора в индексе = id статьи
     index = faiss.IndexFlatIP(DIM)
     index.add(vectors)
     seconds = time.perf_counter() - start

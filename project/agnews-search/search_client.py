@@ -1,5 +1,3 @@
-"""Клиент поиска: текст -> эмбеддинг на клиенте -> Triton -> 5 ID -> статьи из каталога."""
-
 import argparse
 
 import numpy as np

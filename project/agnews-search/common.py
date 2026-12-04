@@ -22,7 +22,7 @@ def load_model():
 
 
 def encode(model, texts, progress=False):
-    # единичная длина: скалярное произведение = косинусная близость
+    # после нормировки inner product = cosine
     vectors = model.encode(
         texts,
         batch_size=256,

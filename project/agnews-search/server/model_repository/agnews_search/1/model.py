@@ -13,7 +13,6 @@ class TritonPythonModel:
         path = config["parameters"]["index_path"]["string_value"]
         self.dim = int(config["input"][0]["dims"][0])
 
-        # индекс читается один раз при старте, эмбеддинги здесь не считаются
         self.index = faiss.read_index(path)
         if self.index.d != self.dim:
             raise ValueError(f"index dim {self.index.d} != EMBEDDING dim {self.dim}")

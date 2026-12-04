@@ -35,10 +35,9 @@ def test_wrong_dim_rejected_then_ok(client, catalog, model, shape):
 
 
 def test_hit_at_5_on_titles(client, model):
-    # запрос — заголовок статьи, в индексе только описания; подходящий ID задан заранее
     vectors = encode(model, [q["query"] for q in QUERIES])
     hits = [q["relevant_id"] in client.search_vector(v) for q, v in zip(QUERIES, vectors)]
     hit5 = sum(hits) / len(hits)
     print(f"Hit@5 = {hit5:.2f} на {len(hits)} запросах")
-    # на локальном FAISS получилось 0.58, сервис должен дать то же
+    # локально выходит 0.58
     assert hit5 >= 0.5
